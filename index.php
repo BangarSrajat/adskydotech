@@ -8,6 +8,204 @@ include 'includes/header.php';
 
        HERO
        ============================================================ -->
+
+        <style>
+   
+    /* Popup Overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-overlay.active { display: flex; }
+
+    /* Popup Card */
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 490px;
+      border-radius: 14px;
+      padding: 34px 32px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      animation: popIn 0.25s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: #ed111b;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: #e2e8f0; }
+
+    .modal-header h2 { font-size: 22px; color: #0f172a; margin-bottom: 6px; }
+    .modal-header p { font-size: 14px; color: #64748b; margin-bottom: 22px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0099ff;
+      margin-bottom: 5px;
+    }
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1e293b;
+      background: #fff;
+      outline: none;
+    }
+    .input-group input:focus,
+    .input-group select:focus { border-color: #0099ff; }
+
+    .consent-text {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .consent-text a { color: #0099ff; text-decoration: none; }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .submit-btn:hover { background: #ed111b; }
+
+    .trust-badge {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .trust-badge strong { color: #0099ff; }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+    .status-msg.success { color: #16a34a; display: block; }
+    .status-msg.error { color: #dc2626; display: block; }
+
+    @media (max-width: 520px) {
+      header { padding: 14px 20px; }
+      .nav-links a { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  
+  <!-- Popup Form -->
+  <div class="modal-overlay" id="loanModal" onclick="if(event.target === this) closeModal()">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+
+      <div class="modal-header">
+        <h2>Request Your Personal Loan</h2>
+        <p>Enter your details below and select an amount between $100 - $500,000.</p>
+      </div>
+
+      <form id="indexLoanForm">
+        <input type="hidden" name="form_source" value="index_popup_form" />
+        <div class="form-grid">
+          <div class="input-group">
+            <label for="first_name">First name</label>
+            <input type="text" id="first_name" name="first_name" placeholder="First name" required />
+          </div>
+          <div class="input-group">
+            <label for="last_name">Last name</label>
+            <input type="text" id="last_name" name="last_name" placeholder="Last name" required />
+          </div>
+          <div class="input-group">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" placeholder="Email address" required />
+          </div>
+          <div class="input-group">
+            <label for="loan_amount">Loan amount</label>
+              <input type="text" id="loan_amount" name="loan_amount" placeholder="Loan amount" required />
+          </div>
+        </div>
+
+        <p class="consent-text">
+          By clicking 'Request Now', you agree to our <a href="#">Privacy Policy</a>, <a href="#">Terms</a>, <a href="#">E-Consent</a>, and <a href="#">Rate &amp; Fees</a>.
+        </p>
+
+        <button type="submit" class="submit-btn">Request Now &rarr;</button>
+        <div id="statusMsg" class="status-msg"></div>
+      </form>
+
+      <div class="trust-badge">Trusted by over <strong>1 Million+</strong> People</div>
+    </div>
+  </div>
+
+  <script>
+    function openModal() { document.getElementById('loanModal').classList.add('active'); }
+    function closeModal() { document.getElementById('loanModal').classList.remove('active'); }
+
+    // Index page load hote hi popup front me open hoga
+   window.addEventListener('DOMContentLoaded', function () {
+  // Sirf tabhi open hoga jab user ne is session me pehle nahi dekha ho
+  if (!sessionStorage.getItem('loanPopupShown')) {
+    openModal();
+    sessionStorage.setItem('loanPopupShown', 'true');
+  }
+});
+
+    document.getElementById('indexLoanForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const statusEl = document.getElementById('statusMsg');
+      const formData = new FormData(this);
+
+      try {
+      const res = await fetch('submit_lead', { method: 'POST', body: formData });
+        const data = await res.json();
+        statusEl.textContent = data.message;
+        statusEl.className = 'status-msg ' + (data.success ? 'success' : 'error');
+        if (data.success) this.reset();
+      } catch (err) {
+        statusEl.textContent = 'Could not connect to server.';
+        statusEl.className = 'status-msg error';
+      }
+    });
+  </script>
   <section class="home2-hero hero-dark-trigger" id="home">
     <div class="home2-hero__bg"></div>
     <div class="home2-hero__overlay"></div>
